@@ -1,0 +1,65 @@
+def prop(propKey, envKey) {
+    return project.hasProperty(propKey) ? project.property(propKey) : System.getenv(envKey)
+}
+
+plugins {
+    id 'java-library'
+    id 'maven-publish'
+}
+
+repositories {
+    mavenCentral()
+}
+
+group = 'me.muheun'
+version = '1.0.0'
+description = 'Provides a Dotenv property source for Spring and Spring Boot'
+
+sourceCompatibility = JavaVersion.VERSION_21
+targetCompatibility = JavaVersion.VERSION_21
+
+ext {
+    url = 'https://github.com/muheun/spring-dotenv'
+    dotenvVersion = '3.0.0'
+    springVersion = '6.2.3'
+    springBootVersion = '3.4.1'
+}
+
+jar {
+    enabled = true
+}
+
+java {
+    withJavadocJar()
+    withSourcesJar()
+}
+
+dependencies {
+    implementation "io.github.cdimascio:dotenv-java:$dotenvVersion"
+    compileOnly "org.springframework.boot:spring-boot-autoconfigure:$springBootVersion"
+    compileOnly 'jakarta.servlet:jakarta.servlet-api:6.0.0'
+    compileOnly "org.springframework:spring-webmvc:$springVersion"
+    compileOnly "org.springframework:spring-context:$springVersion"
+
+    testImplementation "org.springframework:spring-core:$springVersion"
+    testImplementation "org.springframework.boot:spring-boot:$springBootVersion"
+    testImplementation 'org.junit.jupiter:junit-jupiter-api:5.9.3'
+    testRuntimeOnly 'org.junit.jupiter:junit-jupiter-engine:5.9.3'
+    testImplementation 'org.mockito:mockito-core:5.3.1'
+    testImplementation 'org.assertj:assertj-core:3.24.2'
+}
+
+test {
+    useJUnitPlatform()
+    environment 'EXAMPLE_MESSAGE_2', 'Message 2 from system environment'
+    environment 'EXAMPLE_MESSAGE_3', 'Message 3 from system environment'
+    environment 'ENVIRONMENT', 'dev'
+}
+
+publishing {
+    publications {
+        mavenJava(MavenPublication) {
+            from components.java  // 이것만 있으면 작동!
+        }
+    }
+}
